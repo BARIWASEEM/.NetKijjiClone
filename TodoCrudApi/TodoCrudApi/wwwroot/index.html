@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Users &amp; Relations</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    h2 { margin-top: 0; font-size: 1.1rem; }
+    input, select, button { padding: 0.45rem 0.7rem; margin: 0.25rem 0.25rem 0.25rem 0; }
+    pre { background: #f4f4f4; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    .error { color: #b00020; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Users &amp; Relations</h1>
+
+  <section>
+    <h2>1. Create User</h2>
+    <input id="firstName" placeholder="First Name" />
+    <input id="lastName" placeholder="Last Name" />
+    <input id="email" placeholder="Email" />
+    <button onclick="createUser()">Add User</button>
+  </section>
+
+  <section>
+    <h2>2. All Users</h2>
+    <button onclick="loadUsers()">Refresh Users</button>
+    <ul id="userList"></ul>
+  </section>
+
+  <section>
+    <h2>3. Select Target User ID</h2>
+    <label for="targetUserId">User ID:</label>
+    <input id="targetUserId" type="number" value="1" min="1" />
+    <button onclick="loadFullUser()">Load Full User</button>
+  </section>
+
+  <section>
+    <h2>4. One-to-One (1:1) — User Profile</h2>
+    <input id="bio" placeholder="Bio (e.g. .NET Developer)" />
+    <input id="phoneNumber" placeholder="Phone (e.g. 437-555-0100)" />
+    <button onclick="saveProfile()">Save Profile (1:1)</button>
+  </section>
+
+  <section>
+    <h2>5. One-to-Many (1:N) — Add Task</h2>
+    <input id="taskTitle" placeholder="Task title (e.g. Learn EF Core)" />
+    <label><input id="taskDone" type="checkbox" /> Done</label>
+    <button onclick="addTask()">Add Task (1:N)</button>
+  </section>
+
+  <section>
+    <h2>6. Many-to-Many (M:N) — Assign Role</h2>
+    <select id="roleId">
+      <option value="1">1 - Admin</option>
+      <option value="2">2 - Member</option>
+    </select>
+    <button onclick="assignRole()">Assign Role (M:N)</button>
+  </section>
+
+  <section>
+    <h2>Full User Details (Profile, Tasks, Roles)</h2>
+    <p id="statusMsg" class="error"></p>
+    <pre id="fullUserOutput">Click "Load Full User"...</pre>
+  </section>
+
+  <script>
+    const API_BASE = "/api";
+
+    function getUserId() {
+      return document.getElementById("targetUserId").value;
+    }
+
+    function setError(msg) {
+      document.getElementById("statusMsg").textContent = msg || "";
+    }
+
+    async function loadUsers() {
+      const res = await fetch(`${API_BASE}/Users`);
+      const users = await res.json();
+      const list = document.getElementById("userList");
+      list.innerHTML = "";
+      users.forEach(u => {
+        const li = document.createElement("li");
+        li.textContent = `#${u.id}: ${u.firstName} ${u.lastName} (${u.email})`;
+        list.appendChild(li);
+      });
+    }
+
+    async function createUser() {
+      setError("");
+      const body = {
+        firstName: document.getElementById("firstName").value,
+        lastName: document.getElementById("lastName").value,
+        email: document.getElementById("email").value,
+        isCompleted: false
+      };
+      const res = await fetch(`${API_BASE}/Users`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        setError(`Create User failed: HTTP ${res.status}`);
+        return;
+      }
+      await loadUsers();
+    }
+
+    async function saveProfile() {
+      setError("");
+      const id = getUserId();
+      const res = await fetch(`${API_BASE}/users/${id}/profile`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bio: document.getElementById("bio").value,
+          phoneNumber: document.getElementById("phoneNumber").value
+        })
+      });
+      if (!res.ok) {
+        setError(`Save Profile failed: HTTP ${res.status} (${await res.text()})`);
+        return;
+      }
+      await loadFullUser();
+    }
+
+    async function addTask() {
+      setError("");
+      const id = getUserId();
+      const res = await fetch(`${API_BASE}/users/${id}/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: document.getElementById("taskTitle").value,
+          isDone: document.getElementById("taskDone").checked
+        })
+      });
+      if (!res.ok) {
+        setError(`Add Task failed: HTTP ${res.status} (${await res.text()})`);
+        return;
+      }
+      document.getElementById("taskTitle").value = "";
+      await loadFullUser();
+    }
+
+    async function assignRole() {
+      setError("");
+      const id = getUserId();
+      const roleId = document.getElementById("roleId").value;
+      const res = await fetch(`${API_BASE}/users/${id}/roles/${roleId}`, {
+        method: "POST"
+      });
+      if (!res.ok) {
+        setError(`Assign Role failed: HTTP ${res.status} (${await res.text()})`);
+        return;
+      }
+      await loadFullUser();
+    }
+
+    async function loadFullUser() {
+      setError("");
+      const id = getUserId();
+      const res = await fetch(`${API_BASE}/users/${id}/full`);
+      if (!res.ok) {
+        setError(`Load Full User failed: HTTP ${res.status} (${await res.text()})`);
+        document.getElementById("fullUserOutput").textContent = "";
+        return;
+      }
+      const data = await res.json();
+      document.getElementById("fullUserOutput").textContent = JSON.stringify(data, null, 2);
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>
