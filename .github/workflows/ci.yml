@@ -18,10 +18,10 @@ jobs:
           dotnet-version: '11.0'
 
       - name: Restore
-        run: dotnet restore TodoCrudApi/TodoCrudApi.csproj
+        run: dotnet restore TodoCrudApi/TodoCrudApi.Tests/TodoCrudApi.Tests.csproj
 
       - name: Build
-        run: dotnet build TodoCrudApi/TodoCrudApi.csproj --no-restore
+        run: dotnet build TodoCrudApi/TodoCrudApi.Tests/TodoCrudApi.Tests.csproj --no-restore
 
       - name: Test
-        run: dotnet test TodoCrudApi.Tests/TodoCrudApi.Tests.csproj --no-build   
+        run: dotnet test TodoCrudApi/TodoCrudApi.Tests/TodoCrudApi.Tests.csproj --no-build
