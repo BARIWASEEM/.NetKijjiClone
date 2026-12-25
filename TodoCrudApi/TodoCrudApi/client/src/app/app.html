@@ -1,0 +1,151 @@
+<div style="max-width: 960px; margin: 2rem auto; font-family: system-ui, sans-serif;">
+  @if (view === 'auth') {
+    <div style="max-width: 420px; margin: 0 auto;">
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+        <button type="button" (click)="mode = 'login'">Login</button>
+        <button type="button" (click)="mode = 'signup'">Sign Up</button>
+        <button type="button" (click)="mode = 'forgot'">Forgot Password</button>
+      </div>
+
+      @if (mode === 'login') {
+        <form (ngSubmit)="onLoginSubmit()">
+          <h2>Login</h2>
+          <input type="email" [(ngModel)]="email" name="loginEmail" placeholder="Email" required /><br /><br />
+          <input type="password" [(ngModel)]="password" name="loginPassword" placeholder="Password" required /><br /><br />
+          <button type="submit">Enter Marketplace</button>
+        </form>
+      }
+
+      @if (mode === 'signup') {
+        <form (ngSubmit)="onSignupSubmit()">
+          <h2>Sign Up</h2>
+          <input type="text" [(ngModel)]="firstName" name="firstName" placeholder="First Name" required /><br /><br />
+          <input type="text" [(ngModel)]="lastName" name="lastName" placeholder="Last Name" required /><br /><br />
+          <input type="email" [(ngModel)]="email" name="signupEmail" placeholder="Email" required /><br /><br />
+          <input type="password" [(ngModel)]="password" name="signupPassword" placeholder="Password" required /><br /><br />
+          <button type="submit">Create Account</button>
+        </form>
+      }
+
+      @if (mode === 'forgot') {
+        <form (ngSubmit)="onForgotSubmit()">
+          <h2>Forgot Password</h2>
+          <input type="email" [(ngModel)]="email" name="forgotEmail" placeholder="Registered Email" required /><br /><br />
+          <button type="submit">Get Reset Token</button>
+        </form>
+        @if (resetToken) {
+          <form (ngSubmit)="onResetSubmit()" style="margin-top: 1rem;">
+            <input type="text" [(ngModel)]="resetToken" name="resetToken" required /><br /><br />
+            <input type="password" [(ngModel)]="newPassword" name="newPassword" placeholder="New Password" required /><br /><br />
+            <button type="submit">Reset Password</button>
+          </form>
+        }
+      }
+    </div>
+  } @else {
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2>Kijiji Clone — Live Feed ({{ currentUserName }})</h2>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" (click)="openSwagger()">Swagger</button>
+        <button type="button" (click)="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div style="display: flex; gap: 0.5rem; margin: 1rem 0;">
+      <input [(ngModel)]="searchQuery" placeholder="Search items or areas..." />
+    
+      <select [(ngModel)]="selectedCategoryId">
+        <option [value]="0">All Categories</option>
+        @for (c of categories; track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+
+<select [(ngModel)]="selectedLocationId">
+        <option [value]="0">All Locations</option>
+        @for (l of locations; track l.id) {
+          <option [value]="l.id">{{ l.locationName }}</option>
+        }
+      </select>
+
+
+
+
+      <input type="number" [(ngModel)]="maxPrice" placeholder="Max $" style="width: 110px;" />
+      <button type="button" (click)="loadListings()">Filter</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+      <!-- Listings Feed -->
+      <div>
+        @for (item of listings; track item.id) {
+          <div style="border: 1px solid #ddd; padding: 1rem; margin-bottom: 0.75rem; border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between;">
+              <strong>{{ item.title }}</strong>
+              <strong>${{ item.price }}</strong>
+            </div>
+            <div style="font-size: 0.85rem; color: #555;">
+              {{ item.categoryName }} • {{ item.locationName }} • {{ item.condition }} • <b>{{ item.status }}</b>
+            </div>
+            <p style="margin: 0.5rem 0;">{{ item.description }}</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" (click)="openChat(item)">Message Seller</button>
+              @if (item.status === 'Active') {
+                <button type="button" (click)="markAsSold(item.id)">Mark Sold</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Post Ad + Live Chat -->
+      <div>
+        <form (ngSubmit)="postListing()" style="border: 1px solid #ddd; padding: 1rem; border-radius: 6px;">
+          <h3>Post an Ad</h3>
+          <input [(ngModel)]="newTitle" name="t" placeholder="Title" required /><br /><br />
+          
+          
+          <input type="number" [(ngModel)]="newPrice" name="p" placeholder="Price in USD" required /><br /><br />
+
+          <select [(ngModel)]="newCategoryId" name="c">
+            @for (cat of categories; track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select><br /><br />
+
+
+                 <select [(ngModel)]="newLocationId" name="l">
+            @for (loc of locations; track loc.id) {
+              <option [value]="loc.id">{{ loc.locationName}}</option>
+            }
+          </select><br /><br />
+
+ <!--   
+
+        ! <input [(ngModel)]="newLocation" name="loc" placeholder="Location" /><br /><br />-->
+          <textarea [(ngModel)]="newDescription" name="d" placeholder="Description"></textarea><br /><br />
+          <button type="submit">Publish Live</button>
+        </form>
+
+        @if (activeListing) {
+          <div style="border: 1px solid #333; padding: 1rem; margin-top: 1rem; border-radius: 6px;">
+            <h4>Chat: {{ activeListing.title }}</h4>
+            <div style="max-height: 180px; overflow-y: auto; margin-bottom: 0.5rem;">
+              @for (m of messages; track m.id) {
+                <div><b>User {{ m.senderId }}:</b> {{ m.body }}</div>
+              }
+            </div>
+            <div style="display: flex; gap: 0.25rem;">
+              <input [(ngModel)]="chatInput" placeholder="Ask about availability..." />
+              <button type="button" (click)="sendChat()">Send</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (statusMessage) { <p style="color: #1b6e28;">{{ statusMessage }}</p> }
+  @if (errorMessage) { <p style="color: #b00020;">{{ errorMessage }}</p> }
+</div>
