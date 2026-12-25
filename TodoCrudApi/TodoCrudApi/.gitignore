@@ -1,0 +1,10 @@
+# Build
+bin/
+obj/
+
+# SQLite
+*.db-shm
+*.db-wal
+
+# OS
+.DS_Store   
