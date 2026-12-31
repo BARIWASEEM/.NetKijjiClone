@@ -22,7 +22,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Restore & Build
-        run: dotnet build --configuration Release
+        run: TodoCrudApi/TodoCrudApi/TodoCrudApi.csproj --configuration Release
 
       # If you have a test project, uncomment:
       # - name: Run Tests
