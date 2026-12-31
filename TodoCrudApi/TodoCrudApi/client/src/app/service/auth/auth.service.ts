@@ -11,7 +11,7 @@ export interface AuthResponse {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly baseUrl = 'http://localhost:5021';
+  private readonly baseUrl = '';
   private readonly tokenKey = 'auth_token';
 
   constructor(private http: HttpClient) {}

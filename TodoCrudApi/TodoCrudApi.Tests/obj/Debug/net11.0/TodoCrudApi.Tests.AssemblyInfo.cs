@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TodoCrudApi.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1cf1907f2acccd347307195ca6c4e618366c423d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bcd0a9bc04e19020f74b627fd44a808912e1b81b")]
 [assembly: System.Reflection.AssemblyProductAttribute("TodoCrudApi.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TodoCrudApi.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
