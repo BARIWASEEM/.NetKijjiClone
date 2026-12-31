@@ -72,6 +72,7 @@ modelBuilder.Entity<Listing>()
 
 modelBuilder.Entity<Listing>()
     .HasOne(l => l.Location)
+   
     .WithMany(c => c.Listings)
     .HasForeignKey(l => l.LocationId)
     .OnDelete(DeleteBehavior.Restrict);

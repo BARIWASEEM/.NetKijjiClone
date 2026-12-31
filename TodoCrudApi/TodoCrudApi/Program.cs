@@ -23,19 +23,24 @@ builder.Services.AddCors(options =>
 
 
 var app = builder.Build();
-
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApiContext>();
+    db.Database.Migrate();
+}
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-// After app.UseCors("AllowAngular"); and app.MapControllers();:
-app.MapHub<ListingsHub>("/hubs/listings");
 }
 
+app.UseDefaultFiles();
 app.UseStaticFiles();
+
 app.UseCors("AllowAngular");
 
 app.MapControllers();
+app.MapHub<ListingsHub>("/hubs/listings");
+app.MapFallbackToFile("index.html");
 
 app.Run();

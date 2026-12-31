@@ -43,7 +43,7 @@ export interface ListingMessage {
 
 @Injectable({ providedIn: 'root' })
 export class MarketplaceService {
-  private readonly baseUrl = 'http://localhost:5021';
+  private readonly baseUrl = '';
   private hubConnection?: signalR.HubConnection;
 
   listingCreated$ = new Subject<Listing>();
