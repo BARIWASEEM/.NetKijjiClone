@@ -40,7 +40,7 @@ jobs:
 
       - name: Build & Push Docker image (commit SHA tag)
         run: |
-          IMAGE="ghcr.io/bariwaseem/todocrudapi:sha-${GITHUB_SHA::7}"
+          IMAGE="ghcr.io/BARIWASEEM/todocrudapi:sha-${GITHUB_SHA::7}"
           docker build --platform linux/amd64 -t "$IMAGE" .
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" >> $GITHUB_ENV
