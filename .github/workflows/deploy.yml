@@ -35,8 +35,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io 
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: BARIWASEEM
+          password: ${{ secrets.GHCR_PAT }}
 
       - name: Build & Push Docker image (commit SHA tag)
         run: |
